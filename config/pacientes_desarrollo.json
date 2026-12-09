@@ -1,0 +1,9 @@
+{
+  "descripcion": "Pacientes de train para inspección visual (uno por calidad, misma calidad en ambas vistas, semilla 42). Nunca usar pacientes de test.",
+  "particion": "train",
+  "pacientes": {
+    "Good": "patient0039",
+    "Medium": "patient0398",
+    "Poor": "patient0337"
+  }
+}

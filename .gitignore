@@ -1,0 +1,13 @@
+# Entorno
+.pixi/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos: los Parquet se descargan (ver README) y las PNG se generan con `pixi run exportar`
+data/*
+!data/README.md
+
+# Pesos grandes: se distribuyen aparte (ZIP de Colab)
+modelos/*.pt

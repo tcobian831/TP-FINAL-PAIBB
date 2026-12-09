@@ -1,0 +1,44 @@
+[workspace]
+name = "paibb-tp-final-camus"
+description = "TP final PAIBB: efecto de la segmentación automática por fase en la fracción de eyección (CAMUS)"
+channels = ["conda-forge"]
+platforms = ["linux-64", "win-64", "osx-64", "osx-arm64"]
+
+[tasks]
+# Parte 1: datos
+exportar = "python scripts/01_exportar.py"
+verificar = "python scripts/02_verificar.py"
+describir = "python scripts/03_describir.py"
+ver-paciente = "python scripts/ver_paciente.py"
+test = "python -m pytest tests -q"
+napari = "napari"
+
+[dependencies]
+python = ">=3.10,<3.11"
+napari = ">=0.5,<0.6"
+pyside6 = ">=6,<7"
+qtpy = "*"
+magicgui = "*"
+numpy = "*"
+scipy = "*"
+scikit-image = "*"
+pandas = "*"
+matplotlib = "*"
+opencv = "*"
+pillow = "*"
+pyarrow = "*"
+pywavelets = "*"
+tqdm = "*"
+pytest = "*"
+dask = ">=2024.8"   # dask viejo rompe napari con NumPy 2
+# Inferencia de la U-Net en CPU (el entrenamiento se hace en Colab)
+pytorch = ">=2,<3"
+
+[target.linux-64.dependencies]
+libxcb = "*"
+xcb-util-cursor = "*"
+libxkbcommon = "*"
+libgl = "*"
+
+[target.linux-64.tasks]
+napari = "QT_QPA_PLATFORM=xcb napari"

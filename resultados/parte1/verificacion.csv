@@ -1,0 +1,19 @@
+control,ok,bloqueante,n_casos,total,detalle
+cuadros por particion,True,True,0,2000,"train 1600, validation 200, test 200"
+4 cuadros por paciente (2CH/4CH x ED/ES),True,True,0,500,"train 400 pacientes, validation 50 pacientes, test 50 pacientes"
+cada paciente en una sola particion,True,True,0,500,"sin pacientes compartidos entre train, validation y test"
+archivos de imagen y mascara presentes,True,True,0,2000,todos los PNG existen
+imagen de un canal,True,True,0,2000,todas las ecografias son 2D en escala de grises
+imagen y mascara con las mismas dimensiones,True,True,0,2000,coinciden en los 2000 cuadros
+dimensiones del PNG iguales a height/width del Parquet,True,True,0,2000,coinciden
+"etiquetas de la mascara en {0,1,2,3}",True,True,0,2000,"solo aparecen 0, 1, 2 y 3"
+cavidad (etiqueta 1) no vacia,True,True,0,2000,todas las mascaras tienen cavidad
+espaciado positivo,True,True,0,2000,valores distintos: [0.308] mm
+ef igual en los 4 cuadros del paciente,True,True,0,500,coherente
+sex igual en los 4 cuadros del paciente,True,True,0,500,coherente
+age igual en los 4 cuadros del paciente,True,True,0,500,coherente
+"FE publicada en (0, 100) %",True,True,0,500,rango 5-81 %
+cavidad en un solo componente conexo,True,False,0,2000,todas las cavidades son un unico componente
+area de cavidad ED > ES en cada vista,True,False,0,1000,la cavidad es mayor en diastole en todas las vistas
+fase marcada como confiable en el dataset (cfg_phase_reliable),False,False,2,2000,patient0185 2CH (train); patient0217 2CH (test)
+secuencia en sentido directo (phase_direction = forward),False,False,21,2000,patient0006 4CH (train); patient0009 4CH (train); patient0015 4CH (train); patient0030 4CH (train); patient0052 4CH (test); patient0054 4CH (train); patient0055 4CH (train); patient0065 4CH (train); patient0067 4CH (train); patient0068 4CH (train); patient0070 4CH (train); patient0087 4CH (train); patient0089 4CH (train); patient0090 4CH (train); patient0096 4CH (train) ...

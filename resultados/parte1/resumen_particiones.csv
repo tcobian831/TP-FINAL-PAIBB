@@ -1,0 +1,4 @@
+particion,pacientes,cuadros,vistas_Good,vistas_Medium,vistas_Poor,pacientes_peor_vista_Good,pacientes_peor_vista_Medium,pacientes_peor_vista_Poor,mujeres,edad_media,edad_desvio,fe_media,fe_desvio,fe_min,fe_max,fe_menor_45,alto_min,alto_max,ancho_min,ancho_max,area_cavidad_ED_cm2,area_cavidad_ES_cm2,fraccion_fuera_del_sector
+train,400,1600,408,302,90,140,185,75,133,65.1,14.3,44.5,11.7,6.0,81.0,185,323,1181,292,973,30.0,19.2,0.462
+validation,50,200,50,39,11,18,23,9,25,66.6,14.7,43.6,12.4,6.0,68.0,25,387,869,325,714,29.8,19.4,0.464
+test,50,200,47,38,15,17,23,10,12,63.5,14.5,44.7,12.4,5.0,69.0,21,354,865,292,714,29.4,19.0,0.463
