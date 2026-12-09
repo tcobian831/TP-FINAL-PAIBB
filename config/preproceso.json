@@ -1,0 +1,29 @@
+{
+  "descripcion": "Preprocesamiento de entrada de la U-Net (Parte 2). Orden: escala de grises -> redimensionado sin deformar (lado mayor = tamano) -> realce opcional sobre el cuadro redimensionado -> relleno negro centrado -> intensidad / 255. El fondo fuera del sector (valor 0) se mantiene en 0 después del realce. La inversa quita el relleno y reescala las probabilidades con interpolación bilineal a la grilla original; el umbral se aplica después.",
+  "version": 2,
+  "tamano": 256,
+  "interpolacion_imagen": "bilineal",
+  "interpolacion_mascara": "vecino_mas_cercano",
+  "interpolacion_probabilidad": "bilineal",
+  "valor_relleno": 0,
+  "experimento": ["base", "nlm_clahe"],
+  "configuraciones": {
+    "base": {"realce": "ninguno"},
+    "nlm_clahe": {
+      "realce": "nlm_clahe",
+      "nlm_sigma": 16.31,
+      "nlm_h_factor": 0.8,
+      "nlm_parche": 5,
+      "nlm_distancia": 6,
+      "clip_limit": 2.0,
+      "grilla": [8, 8]
+    },
+    "clahe": {"realce": "clahe", "clip_limit": 2.0, "grilla": [8, 8]}
+  },
+  "justificacion": {
+    "experimento": "Se entrenan dos variantes: base y nlm_clahe. CLAHE sola se descartó en la Parte 1.5/2: amplifica el speckle y reduce la separabilidad cavidad-miocardio (ΔAUC −0,027, empeora el 82 % de 200 cuadros de train) y el contraste del borde endocárdico. NLM + CLAHE dio la mayor AUC (+0,037). resultados/parte2/filtros_resumen.csv.",
+    "nlm_sigma": "Nivel de ruido fijo, para poder aplicar el filtro a imágenes nuevas sin máscara: mediana del σ robusto (MAD) en la cavidad a 256 px en 200 cuadros de train (50 pacientes, semilla 42); q05-q95 = 10,3-25,2. Con σ fijo la mejora es la misma que estimando σ por cuadro (ΔAUC +0,036 vs +0,037).",
+    "nlm_h_factor": "h = 0,8·σ, valor habitual para NLM con σ conocido (Clase III).",
+    "clahe": "Sólo como referencia del análisis; no se entrena."
+  }
+}

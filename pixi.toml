@@ -10,6 +10,12 @@ exportar = "python scripts/01_exportar.py"
 verificar = "python scripts/02_verificar.py"
 describir = "python scripts/03_describir.py"
 ver-paciente = "python scripts/ver_paciente.py"
+# Parte 1.5: diagnóstico de ruido y calidad
+diagnostico-ruido = "python scripts/04_diagnostico_ruido.py"
+comparar-filtros = "python scripts/05_comparar_filtros.py"
+# Parte 2: preprocesamiento
+control-preproceso = "python scripts/06_control_preproceso.py"
+preparar-entradas = "python scripts/07_preparar_entradas.py"
 test = "python -m pytest tests -q"
 napari = "napari"
 

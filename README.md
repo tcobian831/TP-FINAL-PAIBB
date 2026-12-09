@@ -63,13 +63,62 @@ pixi run test          # pruebas automatizadas
   distribución de FE y de tamaños por partición y los cuatro cuadros de tres pacientes de
   desarrollo (uno por nivel de calidad) en `config/pacientes_desarrollo.json`.
 
+Resultados y hallazgos en [`resultados/parte1/resumen.md`](resultados/parte1/resumen.md).
+
+## Parte 1.5 · Diagnóstico de ruido, speckle y calidad
+
+```powershell
+pixi run diagnostico-ruido   # 2000 cuadros (~5 min) -> resultados/parte1_5/
+pixi run comparar-filtros    # filtros y realce a 256 px en 200 cuadros de train (~1 min) -> resultados/parte2/
+```
+
+Decisiones, números y figuras en [`resultados/parte1_5/resumen.md`](resultados/parte1_5/resumen.md).
+En corto: el ruido es **speckle** (dependiente de la señal y espacialmente correlacionado, grano
+de ~2 × 3,6 px), así que se mide en ROIs homogéneas definidas por la máscara experta; la calidad
+Good / Medium / Poor de CAMUS se refleja en el contraste del borde endocárdico; los filtros de
+speckle mejoran la separabilidad cavidad-miocardio y **CLAHE sola la empeora**.
+
+## Parte 2 · Preprocesamiento de entrada de la U-Net
+
+```powershell
+pixi run control-preproceso  # ida y vuelta en 2000 máscaras y figura antes/después -> resultados/parte2/
+pixi run preparar-entradas   # entradas pre-calculadas -> data/entradas/{base,nlm_clahe}/{particion}.npz
+```
+
+Decisiones y controles en [`resultados/parte2/resumen.md`](resultados/parte2/resumen.md).
+`src/camus/preproceso.py` no depende de torch y se usa igual en Colab, en la evaluación y en
+napari; los parámetros están en `config/preproceso.json`. Se entrenan dos configuraciones:
+
+| Configuración | Pasos sobre el cuadro redimensionado (lado mayor 256 px, bilineal) |
+|---|---|
+| `base` | intensidad / 255 |
+| `nlm_clahe` | NLM (σ fijo = 16,31, h = 0,8·σ, parche 5, distancia 6) → CLAHE (clipLimit 2, grilla 8 × 8) → / 255 |
+
+En ambas, relleno negro centrado hasta 256 × 256 y el fondo fuera del sector se mantiene en 0.
+La inversa quita el relleno, reescala las **probabilidades** (bilineal) a la grilla original y
+recién ahí se aplica el umbral.
+
+```python
+from camus import preproceso, entradas
+e = preproceso.preparar(imagen, mascara, "nlm_clahe")  # o "base"
+x, y, t = e["x"], e["y"], e["transformacion"]           # (256,256) float32, (256,256) uint8, dict
+prob = preproceso.restaurar_probabilidad(prob_256, t)   # grilla original, antes del umbral
+
+d = entradas.cargar("nlm_clahe", "train")               # todo pre-calculado (se regenera si cambió la config)
+```
+
+
+Todas las corridas agregan filas a `resultados/registro_experimentos.csv` (CSV acumulativo, una
+fila por experimento × conjunto × métrica, con un `experimento_id` que es un hash de la
+configuración y el commit del código).
+
 ## Estructura
 
 | Ruta | Contenido |
 |---|---|
-| `src/camus/` | Código compartido: rutas, lectura de datos, controles |
+| `src/camus/` | Código compartido: `rutas`, `datos`, `verificacion`, `calidad` (ruido y speckle), `preproceso`, `entradas` (caché de entradas de la red), `registro` (CSV acumulativo) |
 | `scripts/` | Pasos del pipeline, numerados |
-| `config/` | Hashes de los datos y pacientes de desarrollo |
+| `config/` | Hashes de los datos, pacientes de desarrollo y parámetros de preprocesamiento |
 | `resultados/` | CSV y figuras de cada parte |
 | `tests/` | Pruebas automatizadas |
 | `data/` | Datos (no versionados) |

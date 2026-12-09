@@ -1,0 +1,9 @@
+metrica,descripcion,mediana_Good,mediana_Medium,mediana_Poor,kruskal_H,p_valor,spearman_con_peor_calidad
+cnr_cav_mio,CNR cavidad-miocardio,1.083,1.061,0.975,27.88,8.834665876254877e-07,-0.098
+auc_cav_mio,AUC cavidad vs miocardio,0.878,0.867,0.841,51.09,8.057170917769159e-12,-0.146
+contraste_borde,Contraste del borde endocárdico,1.489,1.345,1.286,224.3,1.9709975705129018e-49,-0.352
+cavidad_sigma_mad,σ robusto en cavidad (MAD),16.309,16.309,17.791,36.69,1.0790445168611598e-08,0.142
+miocardio_media,Media del miocardio,111.14,109.844,106.309,5.48,0.0646732362022665,-0.052
+cavidad_media,Media de la cavidad,62.911,68.158,68.451,27.54,1.0475843374128229e-06,0.123
+correlacion_y_px,Grano de speckle en y (px),3.641,3.569,3.482,30.08,2.936050314753107e-07,-0.121
+correlacion_x_px,Grano de speckle en x (px),1.936,1.846,1.799,257.16,1.4367740020628185e-56,-0.378
