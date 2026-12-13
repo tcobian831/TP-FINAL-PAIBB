@@ -1,4 +1,4 @@
-## CAMUS | Guía de ejecución de Tomás y traspaso a Victoria
+## CAMUS | Guía de ejecución de las partes 3 a 5
 
 Objetivo: determinar si al reemplazar los contornos expertos de la cavidad izquierda el error de FE se origina principalmente en ED, en ES o se compensa. El código se agrega a [TP-FINAL-PAIBB](https://github.com/tcobian831/TP-FINAL-PAIBB), revisado en main, commit ccd4af1. Conserva las funciones y parámetros de Victoria. Todos los comandos locales se ejecutan en PowerShell desde la raíz del repo, salvo el clonado inicial. Si algo falla, frená en ese paso.
 
@@ -101,18 +101,9 @@ Cada error es estimación menos referencia. resumen.json y comun_resumen.json in
 
 En errores.png cada punto es un paciente. Color = error con ambas fases, rombo = signos aislados opuestos y |error_ambas| menor que el máximo de ambos errores absolutos aislados. Ejemplo de control: 120/50 y 132/55 mL dan 58,33 % en ambos casos. Comparacion metodológica en comparacion.md con [Leclerc et al., 2019](https://pubmed.ncbi.nlm.nih.gov/30802851/). Una sola partición, una semilla y los fallos geométricos limitan la generalización. Si no quedan pareados, informá el fallo y no presentes métricas de FE ni gráficos inexistentes.
 
-### 7 · GitHub y entrega a Vicky
+### 7 · Distribución de pesos y resultados
 
-```powershell
-git add GUIA_345.md notebooks/CAMUS_345.ipynb scripts/tp345.py scripts/entrenar345.py src/camus/red.py src/camus/simpson.py src/camus/estudio.py tests/test_345.py
-git add modelos/*.json resultados/parte3 resultados/parte4 resultados/parte5 resultados/registro_experimentos.csv
-git diff --cached --stat
-git status --short
-git commit -m "CAMUS: U-Net, Simpson biplano y efecto de la segmentación por fase"
-git push -u origin tomas/partes-345
-```
-
-Antes de confirmar revisá que no haya Parquet, data/, pesos .pt ni ZIP en el commit. En GitHub abrí Compare & pull request, base main, compará cambios y fusioná cuando esté revisado. Si todavía no fusionaste, avisale la rama. Subí **data/para_Vicky345.zip** a la carpeta del TP en Drive. Enviá el texto de **resultados/parte5/para_Vicky.txt** con el link a Drive y la rama o PR. El ZIP contiene pesos, JSON, guía, registro y resultados. El código se obtiene por Git. Para evitar sobrescribir trabajo local, Vicky puede extraer solo modelos/*.pt en modelos/ después de actualizar el repo y generar sus PNG.
+El repositorio contiene el código, la configuración y los resultados. Para ejecutar el modelo seleccionado, la carpeta `modelos/` debe contener `base.pt`. El archivo se distribuye por separado. La evaluación genera `data/resultados_345.zip` con los pesos, la configuración y los resultados.
 
 ### 8 · Interfaz para la parte 6
 
@@ -135,4 +126,4 @@ else:
     print(q["estado_auto"])
 ```
 
-Mostrar q["imagen"] y q["exp"] o q["auto"] como Labels enteras. Elegir geo_exp o geo_auto según cada selector. Para altura común usar comun_VFD_<k>, comun_VFS_<k>, comun_FE_<k> y comun_estado_<k>. Ante una falla mostrar el motivo y ocultar el valor ausente. Verificar primero en validation contra parte4/validacion/pacientes.csv, luego en los ejemplos de para_Vicky.txt. Cambiar los selectores reutiliza los resultados del paciente sin volver a inferir.
+Mostrar q["imagen"] y q["exp"] o q["auto"] como Labels enteras. Elegir geo_exp o geo_auto según cada selector. Para altura común usar comun_VFD_<k>, comun_VFS_<k>, comun_FE_<k> y comun_estado_<k>. Ante una falla mostrar el motivo y ocultar el valor ausente. Verificar primero en validation contra parte4/validacion/pacientes.csv. Cambiar los selectores reutiliza los resultados del paciente sin volver a inferir.

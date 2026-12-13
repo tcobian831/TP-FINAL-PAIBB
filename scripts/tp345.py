@@ -349,29 +349,7 @@ def evaluar(split):
                 "Revisar también comun_resumen.json, sus denominadores y la sensibilidad a la altura.",
                 encoding="utf8",
             )
-        txt = f"Vicky, terminé las partes 3–5. Elegí {cfg['config']} en validación (época {cfg['epoca']}, umbral {cfg['umbral']}, componente mayor {cfg['mayor']}). Dice de test {d.dice.mean():.4f}. "
-        if len(g):
-            txt += (
-                f"Con altura por fase hay {len(g)}/50 casos pareados. MAE de FE en pp (ED, ES, ambas) = "
-                + ", ".join(
-                    f"{g['error_'+k].abs().mean():.2f}" for k in ["ED", "ES", "ambas"]
-                )
-                + f". Compensan {int(g.compensa.sum())}/{len(g)}. "
-            )
-            for label, sub, col in [
-                ("Efecto por fase", g, "delta_abs"),
-                ("Compensación", g[g.compensa == True], "error_ED"),
-            ]:
-                if len(sub):
-                    txt += (
-                        label
-                        + ": "
-                        + sub.loc[sub[col].abs().idxmax(), "patient_id"]
-                        + ". "
-                    )
-        txt += "En resultados/parte5 están cuadros.csv, pacientes.csv y el análisis alternativo con altura común. Para Napari usá camus.estudio.cargar y paciente como en GUIA_345.md. Los pesos van en modelos/."
-        (C / "para_Vicky.txt").write_text(txt, encoding="utf8")
-        with zipfile.ZipFile(D / "para_Vicky345.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        with zipfile.ZipFile(D / "resultados_345.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for p in [
                 M / "elegido.json",
                 M / "congelado.json",
