@@ -1,0 +1,8 @@
+agrupado_por,grupo,n,dice_base,dice_nlm_clahe,delta_media,delta_mediana,pct_mejora,wilcoxon_p
+image_quality,Good,100,0.9338,0.9374,0.0036,0.0034,57.0,0.0226
+image_quality,Medium,78,0.9247,0.9134,-0.0113,-0.0064,37.1795,0.0019
+image_quality,Poor,22,0.9065,0.882,-0.0245,-0.0037,45.4545,0.2221
+tercil_contraste,bajo,67,0.9129,0.9006,-0.0123,-0.0005,47.7612,0.3027
+tercil_contraste,medio,66,0.927,0.9235,-0.0035,-0.0023,43.9394,0.3461
+tercil_contraste,alto,67,0.9418,0.9417,-0.0001,0.0002,52.2388,0.6939
+todo,todos,200,0.9272,0.9219,-0.0053,-0.0016,48.0,0.3737

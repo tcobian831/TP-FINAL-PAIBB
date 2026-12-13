@@ -88,6 +88,13 @@ aprende sus propios filtros y puede compensar parte del speckle por sí sola. Si
 el Dice lo decide la validación de la Parte 3. Si no lo mejora, también es un resultado: la red
 ya extrae lo que el filtro le facilita.
 
+**Resultado en la Parte 3 (agregado después del entrenamiento).** Con el mismo entrenamiento,
+`nlm_clahe` no superó a `base` en validación: Dice 0,920 frente a 0,927, así que se eligió `base`.
+Por calidad, NLM + CLAHE mejoró levemente los cuadros Good (+0,004) y empeoró los Medium (−0,011) y
+Poor (−0,025): `resultados/parte5_calidad/resumen.md`. Mejorar la imagen según medidas sin
+referencia no se tradujo en mejor segmentación. La U-Net aprende sus propios filtros, y en las
+imágenes de bajo contraste el σ fijo suaviza también el borde débil.
+
 ## Control: ida y vuelta (`ida_y_vuelta_por_cuadro.csv`, `fig_ida_y_vuelta.png`)
 
 La máscara experta se llevó a 256 px (vecino más cercano) y de vuelta al tamaño original

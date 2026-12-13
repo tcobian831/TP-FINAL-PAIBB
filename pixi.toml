@@ -16,6 +16,8 @@ comparar-filtros = "python scripts/05_comparar_filtros.py"
 # Parte 2: preprocesamiento
 control-preproceso = "python scripts/06_control_preproceso.py"
 preparar-entradas = "python scripts/07_preparar_entradas.py"
+# Cruce de la calidad de imagen con el Dice y el error de FE (complemento de la Parte 5)
+cruce-calidad = "python scripts/08_cruce_calidad.py"
 # Parte 6: widget de Napari
 widget = "python widget_tp_final.py"
 test = "python -m pytest tests -q"

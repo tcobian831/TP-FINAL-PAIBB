@@ -1,0 +1,13 @@
+analisis,conjunto,x,x_nombre,y,rho,ic95_inf,ic95_sup,n,pacientes
+A. Dice por cuadro,test,contraste_borde,Contraste del borde endocárdico,dice,0.3113,0.1591,0.4508,200,50
+A. Dice por cuadro,test,auc_cav_mio,AUC cavidad vs miocardio,dice,0.2533,0.0996,0.3918,200,50
+A. Dice por cuadro,test,cnr_cav_mio,CNR cavidad-miocardio,dice,0.1523,-0.0163,0.3059,200,50
+A. Dice por cuadro,test,cavidad_sigma_mad,σ robusto en cavidad,dice,-0.1886,-0.3538,-0.0171,200,50
+A. Dice por cuadro,validation,contraste_borde,Contraste del borde endocárdico,dice,0.3243,0.1761,0.4547,200,50
+A. Dice por cuadro,validation,auc_cav_mio,AUC cavidad vs miocardio,dice,0.1525,-0.0445,0.3511,200,50
+A. Dice por cuadro,validation,cnr_cav_mio,CNR cavidad-miocardio,dice,0.1289,-0.0618,0.3231,200,50
+A. Dice por cuadro,validation,cavidad_sigma_mad,σ robusto en cavidad,dice,-0.1449,-0.3215,0.0435,200,50
+B. |error de FE| por paciente,test,contraste_borde medio (ambas),"Contraste de borde medio, cuadros ambas",|error_ambas| (pp),-0.4764,-0.7013,-0.1693,44,44
+B. |error de FE| por paciente,test,contraste_borde medio (ED),"Contraste de borde medio, cuadros ED",|error_ED| (pp),-0.4031,-0.6164,-0.1428,44,44
+B. |error de FE| por paciente,test,contraste_borde medio (ES),"Contraste de borde medio, cuadros ES",|error_ES| (pp),-0.4531,-0.67,-0.1602,44,44
+C. Δ Dice (nlm_clahe − base),validation,contraste_borde,Contraste del borde endocárdico,delta_dice,0.1065,-0.0405,0.2497,200,50

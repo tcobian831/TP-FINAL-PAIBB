@@ -1,0 +1,7 @@
+conjunto,calidad,n,dice_media,dice_mediana,dice_desvio,kruskal_p
+test,Good,94,0.9328,0.9441,0.0343,0.0
+test,Medium,76,0.9174,0.9285,0.041,0.0
+test,Poor,30,0.8916,0.9019,0.0369,0.0
+validation,Good,100,0.9338,0.9446,0.044,0.0005
+validation,Medium,78,0.9247,0.9324,0.038,0.0005
+validation,Poor,22,0.9065,0.9151,0.0446,0.0005

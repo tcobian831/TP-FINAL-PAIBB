@@ -112,6 +112,18 @@ Todas las corridas agregan filas a `resultados/registro_experimentos.csv` (CSV a
 fila por experimento × conjunto × métrica, con un `experimento_id` que es un hash de la
 configuración y el commit del código).
 
+## Cruce calidad de imagen ↔ segmentación y FE
+
+```powershell
+pixi run cruce-calidad   # ~4 min -> resultados/parte5_calidad/
+```
+
+Cruza las medidas de la Parte 1.5 con el Dice y el error de FE de las Partes 3 a 5, con IC 95 %
+por bootstrap de pacientes. El contraste del borde endocárdico se correlaciona con el Dice
+(ρ = 0,31 en test, 0,32 en validación) y con el error de FE del paciente (ρ = −0,48); NLM + CLAHE
+no ayuda en las imágenes de peor calidad. Detalle en
+[`resultados/parte5_calidad/resumen.md`](resultados/parte5_calidad/resumen.md).
+
 ## Parte 6 · Widget de Napari
 
 ```powershell
