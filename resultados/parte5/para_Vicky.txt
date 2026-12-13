@@ -1,5 +1,0 @@
-Vicky, ya quedaron las partes 3–5. La red seleccionada fue base (época 18, umbral 0,50, sin filtrar por componente mayor). En prueba dio Dice medio de 0,9208 sobre 200 imágenes. Con altura por fase hubo 44 de 50 pacientes con las cuatro estimaciones de FE válidas. El error absoluto medio fue 2,98 pp con solo diástole automática, 6,50 pp con solo sístole automática y 6,24 pp con ambas. Hubo compensación parcial en 31 de 44 casos. Con altura común también fue mayor el error al automatizar solo sístole.
-
-Para la demo de Napari, podés usar patient0231 para mostrar el efecto por fase (error de +4,13 pp con solo diástole automática y −23,47 pp con solo sístole automática). Para mostrar compensación, podés usar patient0246 (de +5,28 pp y −6,57 pp por separado a −0,50 pp al automatizar ambas). Son ejemplos para la demo. Los resultados de prueba incluyen a patient0217 en los 44 casos pareados.
-
-En GUIA_345.md, sección 8, están las instrucciones para integrar camus.estudio.cargar() y camus.estudio.paciente() al widget. Después de actualizar main, copiá modelos/base.pt desde el ZIP de Drive a la carpeta modelos/ del repo. Los CSV y gráficos están en resultados/parte5/.
