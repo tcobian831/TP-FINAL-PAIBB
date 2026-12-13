@@ -112,11 +112,39 @@ Todas las corridas agregan filas a `resultados/registro_experimentos.csv` (CSV a
 fila por experimento × conjunto × métrica, con un `experimento_id` que es un hash de la
 configuración y el commit del código).
 
+## Parte 6 · Widget de Napari
+
+```powershell
+pixi run widget
+```
+
+Requiere los datos exportados (`pixi run exportar`) y los pesos `modelos/base.pt` y
+`modelos/nlm_clahe.pt`, que están en el repositorio. La U-Net corre en CPU (~0,4 s por paciente).
+Diseño en [`resultados/parte6/diseno_widget.md`](resultados/parte6/diseno_widget.md).
+
+Un visor con los 4 cuadros del paciente en una grilla 2 × 2 (filas 2CH / 4CH, columnas ED / ES) en
+mm, un panel de 5 solapas que sigue las etapas del trabajo y un informe de texto debajo:
+
+| Solapa | Qué hace |
+|---|---|
+| Datos | elegir partición y paciente (con accesos a los pacientes de desarrollo y a los casos de la demo) y cargar los 4 cuadros con la máscara experta |
+| Preproceso | diagnóstico de ruido del cuadro (sector, ROIs, medidas frente a la mediana de train + validation) y entrada de la red `base` / `nlm_clahe` / `clahe` |
+| Segmentar | U-Net `base` (elegida) o `nlm_clahe`: probabilidad, cavidad automática, mapa de errores y Dice por cuadro |
+| Simpson y FE | origen de los contornos en ED y en ES (experto / U-Net), altura por fase o común; eje, cierre mitral y 20 cortes; VFD, VFS y FE frente a la referencia, con el motivo si un cálculo falla |
+| Resultados | comparar con `parte4/validacion/pacientes.csv` o `parte5/pacientes.csv`, guardar la medición en el CSV acumulativo y capturas |
+
+Cambiar los selectores de origen no vuelve a correr la red. El widget no reimplementa cálculos:
+llama a `estudio`, `preproceso`, `calidad`, `red` y `simpson`, y `tests/test_widget.py` comprueba que
+reproduce los CSV de validación.
+
 ## Estructura
 
 | Ruta | Contenido |
 |---|---|
 | `src/camus/` | Código compartido: `rutas`, `datos`, `verificacion`, `calidad` (ruido y speckle), `preproceso`, `entradas` (caché de entradas de la red), `registro` (CSV acumulativo) |
+| `src/camus/ui/` | Widget de Napari: `sesion` (lógica, sin interfaz), `capas`, `ventana` |
+| `widget_tp_final.py` | Lanzador del widget (`pixi run widget`) |
+| `modelos/` | Pesos de las dos U-Net y su configuración (`elegido.json` = base) |
 | `scripts/` | Pasos del pipeline, numerados |
 | `config/` | Hashes de los datos, pacientes de desarrollo y parámetros de preprocesamiento |
 | `resultados/` | CSV y figuras de cada parte |

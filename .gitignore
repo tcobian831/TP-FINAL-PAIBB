@@ -9,5 +9,8 @@ __pycache__/
 data/*
 !data/README.md
 
-# Pesos grandes: se distribuyen aparte (ZIP de Colab)
+# Pesos: se versionan sólo los dos modelos finales (~2 MB cada uno) para que el widget
+# funcione al clonar el repositorio. Cualquier otro .pt (pruebas, checkpoints) queda fuera.
 modelos/*.pt
+!modelos/base.pt
+!modelos/nlm_clahe.pt

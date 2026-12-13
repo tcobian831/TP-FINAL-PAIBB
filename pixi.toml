@@ -16,6 +16,8 @@ comparar-filtros = "python scripts/05_comparar_filtros.py"
 # Parte 2: preprocesamiento
 control-preproceso = "python scripts/06_control_preproceso.py"
 preparar-entradas = "python scripts/07_preparar_entradas.py"
+# Parte 6: widget de Napari
+widget = "python widget_tp_final.py"
 test = "python -m pytest tests -q"
 napari = "napari"
 
