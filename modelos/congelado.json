@@ -1,0 +1,13 @@
+{
+  "modelos/elegido.json": "2d22fab2209a3e07fd6b8b845ba69f2db93cff231df16334f91b89c0a83ea01e",
+  "modelos/base.pt": "e52bb8c18e06c64c9406a2fa2eebf56f3c822a939336ab86a76b936966591d14",
+  "scripts/tp345.py": "6643f441a33caf0404f93cfd290c701d4bea4a66996f48314992a051d12697c6",
+  "src/camus/red.py": "305c02046950e43ef454131153fef91047752d407bed3cfcf8e352e4efd932bc",
+  "src/camus/estudio.py": "0935fb555bf5d6440608b894a3f6a9a145d350630ba1d08973387b84232a2fb8",
+  "src/camus/simpson.py": "23eb89fbac6aa127f5acd01a8ae4bba3543a958d9bb373c9db9cb93e59aa37a4",
+  "src/camus/preproceso.py": "84ede323510558752dfc979134de1617dca5afc0eb7f34b0636444c505816ddd",
+  "src/camus/datos.py": "515f9d4e3fb8dfc5fc973f824c707914f1c7cba858852f72c840dd1ed227ddc8",
+  "config/preproceso.json": "c409a9217320eab2549324eeff98ec26a37c82e1d4d2af9ff8ff8ad42b29896a",
+  "resultados/parte4/control.csv": "69736d2fe7267c1bcda25009de23b791b3f3e385bffd38d0a4147446c8aa8a18",
+  "resultados/parte4/validacion/resumen.json": "f8fe879da4536b0b5ec7196088e048e7777e1c529440b2ad47b40b7a031b7360"
+}

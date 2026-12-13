@@ -1,0 +1,23 @@
+{
+  "config": "base",
+  "huella": "efada83edf97d89d",
+  "semilla": 42,
+  "batch": 8,
+  "lr": 0.001,
+  "epocas": 30,
+  "arquitectura": "UNet16_TP3",
+  "optimizador": "Adam",
+  "perdida": "0.5 BCE + 0.5 (1-Dice)",
+  "aumentos": false,
+  "paquete": "c68fadd7e185ba91398d0eab9fbf8d7d00e140be6d530cebcb9d8adc0f391cec",
+  "epoca": 18,
+  "dice_checkpoint": 0.927232565315135,
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "gpu": "Tesla T4",
+  "cuda": "13.0",
+  "sha256": "e52bb8c18e06c64c9406a2fa2eebf56f3c822a939336ab86a76b936966591d14",
+  "umbral": 0.5,
+  "mayor": false,
+  "dice_val": 0.9272324343733607
+}

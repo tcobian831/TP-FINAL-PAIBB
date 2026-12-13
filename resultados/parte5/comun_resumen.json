@@ -1,0 +1,22 @@
+{
+  "total": 50,
+  "pareados": 44,
+  "validos_ref": 49,
+  "validos_ED": 48,
+  "validos_ES": 45,
+  "validos_ambas": 46,
+  "sesgo_ED": 0.8820320890767264,
+  "mae_ED": 2.967933002543009,
+  "sesgo_ES": -5.987273501880806,
+  "mae_ES": 7.440004107821236,
+  "sesgo_ambas": -4.814739664533563,
+  "mae_ambas": 6.1723068485549355,
+  "domina_ED": 11,
+  "domina_ES": 33,
+  "domina_empate": 0,
+  "compensan": 32,
+  "porcentaje_compensa": 72.72727272727273,
+  "delta_abs_media": -4.472071105278227,
+  "IC95_inf": -6.279797278635548,
+  "IC95_sup": -2.7404568413594284
+}
