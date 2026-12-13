@@ -2,7 +2,7 @@
 
 Regenerar: `pixi run cruce-calidad` (~4 min, por el bootstrap). Código: `scripts/08_cruce_calidad.py`.
 Usa las medidas por cuadro de la Parte 1.5 (`parte1_5/ruido_por_cuadro.csv`) y los resultados de
-Tomás (`parte3/dice_validacion.csv`, `parte4/validacion/cuadros.csv`, `parte5/cuadros.csv`,
+las Partes 3 a 5 (`parte3/dice_validacion.csv`, `parte4/validacion/cuadros.csv`, `parte5/cuadros.csv`,
 `parte5/pacientes.csv`). No se entrenó ni se volvió a evaluar nada: sólo se cruzan resultados ya
 congelados.
 

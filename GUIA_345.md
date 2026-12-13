@@ -1,6 +1,6 @@
 ## CAMUS | Guía de ejecución de las partes 3 a 5
 
-Objetivo: determinar si al reemplazar los contornos expertos de la cavidad izquierda el error de FE se origina principalmente en ED, en ES o se compensa. El código se agrega a [TP-FINAL-PAIBB](https://github.com/tcobian831/TP-FINAL-PAIBB), revisado en main, commit ccd4af1. Conserva las funciones y parámetros de Victoria. Todos los comandos locales se ejecutan en PowerShell desde la raíz del repo, salvo el clonado inicial. Si algo falla, frená en ese paso.
+Objetivo: determinar si al reemplazar los contornos expertos de la cavidad izquierda el error de FE se origina principalmente en ED, en ES o se compensa. El código se agrega a [TP-FINAL-PAIBB](https://github.com/tcobian831/TP-FINAL-PAIBB), revisado en main, commit ccd4af1. Usa las funciones y parámetros de preprocesamiento de las Partes 1 y 2. Todos los comandos locales se ejecutan en PowerShell desde la raíz del repo, salvo el clonado inicial. Si algo falla, frená en ese paso.
 
 ### 1 · Instalación en Windows
 
@@ -10,7 +10,7 @@ Descargá PAIBB_345.zip en Descargas. Comprobá `git --version` y `pixi --versio
 cd $HOME
 git clone https://github.com/tcobian831/TP-FINAL-PAIBB.git
 cd TP-FINAL-PAIBB
-git switch -c tomas/partes-345
+git switch -c partes-345
 Expand-Archive "$HOME\Downloads\PAIBB_345.zip" -DestinationPath .
 git status --short
 $env:PYTHONUTF8='1'
@@ -37,7 +37,7 @@ pixi run preparar-entradas --particion train validation
 pixi run python scripts/tp345.py paquete
 ```
 
-Usá exportar en lugar del visor antiguo para conservar calidad y metadatos. Esperá SHA-256 correcto, sin errores de verificación (Vicky documentó dos avisos), 35 pruebas en esta revisión y cuatro archivos NPZ. Si el hash difiere, revisá la descarga. No edites el hash. Los 400/50/50 pacientes conservan sus cuatro cuadros. Se exporta test por integridad, pero queda fuera del ZIP de entrenamiento. El paquete lleva las cuatro cachés, las 200 máscaras de validación en tamaño original, configuración y código local. Conservá data/paquete.txt para verificar los pesos al volver.
+Usá exportar en lugar del visor antiguo para conservar calidad y metadatos. Esperá SHA-256 correcto, sin errores de verificación (hay dos avisos documentados en la Parte 1), 35 pruebas en esta revisión y cuatro archivos NPZ. Si el hash difiere, revisá la descarga. No edites el hash. Los 400/50/50 pacientes conservan sus cuatro cuadros. Se exporta test por integridad, pero queda fuera del ZIP de entrenamiento. El paquete lleva las cuatro cachés, las 200 máscaras de validación en tamaño original, configuración y código local. Conservá data/paquete.txt para verificar los pesos al volver.
 
 ### 3 · U-Net en Colab
 

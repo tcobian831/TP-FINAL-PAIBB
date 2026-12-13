@@ -139,6 +139,29 @@ Todas las corridas agregan filas a `resultados/registro_experimentos.csv` (CSV a
 fila por experimento × conjunto × métrica, con un `experimento_id` que es un hash de la
 configuración y el commit del código).
 
+## Partes 3 a 5 · U-Net, Simpson biplano y experimento en test
+
+Guía de ejecución completa, incluido el entrenamiento en Colab: [`GUIA_345.md`](GUIA_345.md).
+Resúmenes: [Parte 3](resultados/parte3/resumen.md) · [Parte 4](resultados/parte4/resumen.md) ·
+[Parte 5](resultados/parte5/resumen.md).
+
+```powershell
+pixi run python scripts/tp345.py desarrollo   # Simpson con máscaras expertas en train (control)
+pixi run python scripts/tp345.py validar      # selección de modelo, umbral y posproceso en validación
+```
+
+- **Parte 3:** U-Net de 4 niveles (16–128 canales, 482 449 parámetros), una red para las dos vistas
+  y fases, entrenada en Colab con ½ BCE + ½ Dice. Se eligió **base** (Dice de validación 0,927
+  frente a 0,920 de `nlm_clahe`), umbral 0,50 sin posproceso.
+- **Parte 4:** Simpson biplano con 20 discos, eje del cierre mitral al ápex. Con máscaras expertas,
+  la FE recalculada con altura común coincide con la publicada (error medio 0,8 pp); con altura por
+  fase hay un sesgo de convención de +7,7 pp, por eso la referencia es siempre la FE experta
+  recalculada con el mismo método.
+- **Parte 5 (test, evaluado una vez con todo congelado):** Dice 0,921. En 44 pacientes, el error
+  absoluto medio de FE es 3,0 pp con sólo ED automática, 6,5 con sólo ES y 6,2 con ambas: **el
+  error viene sobre todo de la sístole** (IC 95 % de la diferencia [−5,6; −1,6] pp) y hay
+  compensación en el 70 % de los casos.
+
 ## Cruce calidad de imagen ↔ segmentación y FE
 
 ```powershell
@@ -159,7 +182,9 @@ pixi run widget
 
 Requiere los datos exportados (`pixi run exportar`) y los pesos `modelos/base.pt` y
 `modelos/nlm_clahe.pt`, que están en el repositorio. La U-Net corre en CPU (~0,4 s por paciente).
-Diseño en [`resultados/parte6/diseno_widget.md`](resultados/parte6/diseno_widget.md).
+Resumen, verificación y recorrido para la demo en
+[`resultados/parte6/resumen.md`](resultados/parte6/resumen.md); diseño previo en
+[`resultados/parte6/diseno_widget.md`](resultados/parte6/diseno_widget.md).
 
 Un visor con los 4 cuadros del paciente en una grilla 2 × 2 (filas 2CH / 4CH, columnas ED / ES) en
 mm, un panel de 5 solapas que sigue las etapas del trabajo y un informe de texto debajo:
