@@ -35,8 +35,8 @@ CSV_RESULTADOS = {
     "train": rutas.RESULTADOS / "parte4" / "expertos_train.csv",
 }
 PACIENTES_DEMO = {
-    "patient0217 · efecto por fase (test)": ("test", "patient0217"),
-    "patient0276 · compensación (test)": ("test", "patient0276"),
+    "patient0231 · efecto por fase (test)": ("test", "patient0231"),
+    "patient0246 · compensación (test)": ("test", "patient0246"),
 }
 
 

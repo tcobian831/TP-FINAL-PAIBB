@@ -56,8 +56,8 @@ rápido del README). Código: `widget_tp_final.py` y `src/camus/ui/` (`sesion.py
   - la geometría cae dentro de la imagen y el ápex queda a la izquierda;
   - `nlm_clahe` reproduce su Dice de validación;
   - la ventana se arma completa sin pantalla.
-- **A mano:** patient0217 (test) con ED experto y ES de la U-Net da FE 24,5 % contra 55,6 % de
-  referencia (−31,1 pp), igual que `parte5/pacientes.csv`. La comparación con el CSV dice
+- **A mano:** patient0231 (test) con ED experto y ES de la U-Net da FE 30,6 % contra 54,1 % de
+  referencia (−23,5 pp), igual que `parte5/pacientes.csv`. La comparación con el CSV dice
   "coincide".
 - **Instalación desde cero:** se clonó el repositorio en una carpeta nueva, se instaló con pixi, se
   bajaron los datos de Hugging Face (SHA-256 iguales), se exportó y verificó, pasaron las 47
@@ -65,16 +65,17 @@ rápido del README). Código: `widget_tp_final.py` y `src/camus/ui/` (`sesion.py
 
 ## Recorrido para la demostración
 
-1. **Datos** → "patient0217 · efecto por fase": 4 cuadros, calidad, FE publicada y el aviso de fase
-   poco confiable en 2CH.
-2. **Preproceso** → "Diagnosticar ruido" en 2CH ES (contraste del borde 0,94, debajo del rango
-   típico) → "Comparar las tres" entradas.
-3. **Segmentar** → "Segmentar los 4 cuadros": el Dice de 2CH ES es el más bajo (0,78); activar
-   el mapa de errores.
-4. **Simpson y FE** → ED experto / ES U-Net: −31,1 pp; ED U-Net / ES experto: −6,4 pp; ambas:
-   −41,9 pp. El error viene de la sístole. Cambiar a altura común.
-5. Repetir con **patient0276** para mostrar compensación: sólo ED −10,9 pp, sólo ES +2,9 pp,
-   ambas −7,5 pp.
+1. **Datos** → "patient0231 · efecto por fase": 4 cuadros, calidad *Poor* en las dos vistas, FE
+   publicada 45 %.
+2. **Preproceso** → "Diagnosticar ruido" en 2CH ED (contraste del borde 1,08, por debajo del cuartil
+   inferior de train + validation, 1,26) → "Comparar las tres" entradas.
+3. **Segmentar** → "Segmentar los 4 cuadros": los Dice de 2CH (0,83 y 0,83) son los más bajos;
+   activar el mapa de errores.
+4. **Simpson y FE** → ED experto / ES U-Net: −23,5 pp (el VFS pasa de 45,8 a 69,3 mL);
+   ED U-Net / ES experto: +4,1 pp; ambas: −17,2 pp. El error viene de la sístole. Cambiar a altura
+   común.
+5. Repetir con **patient0246** para mostrar compensación: sólo ED +5,3 pp, sólo ES −6,6 pp,
+   ambas −0,5 pp.
 6. **Resultados** → "Comparar con el CSV": coincide.
 
 ## Limitaciones

@@ -88,9 +88,11 @@ es de la propia referencia experta. Son una limitación del Simpson automático,
    pero el IC incluía el 0 (Parte 4). Con una sola partición y una semilla, el resultado de test se
    presenta como hallazgo de este conjunto, no como generalización.
 
-Casos para la demo: **patient0217**, el mayor efecto por fase (sólo ES automática: −31,1 pp; es
-además el paciente cuya vista 2CH CAMUS marca con fase poco confiable), y **patient0276**, un caso
-de compensación (sólo ED −10,9 pp, sólo ES +2,9 pp, ambas −7,5 pp).
+Casos para la demo: **patient0231**, efecto claro de la sístole (sólo ED automática +4,1 pp, sólo ES
+automática −23,5 pp: el VFS pasa de 45,8 a 69,3 mL), y **patient0246**, compensación casi completa
+(sólo ED +5,3 pp, sólo ES −6,6 pp, ambas −0,5 pp). El mayor efecto por fase es el de patient0217
+(sólo ES −31,1 pp), pero CAMUS marca su vista 2CH con fase poco confiable, así que no se usa como
+ejemplo.
 
 ## Comparación con el estado del arte (`comparacion.md`)
 

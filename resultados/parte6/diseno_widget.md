@@ -38,7 +38,7 @@ el cuadro (`2CH ED · …`) y se agrupan por etapa.
 |---|---|
 | Partición (train / validation / test) | filtra la lista de pacientes |
 | Paciente (lista con búsqueda) | muestra al lado calidad 2CH/4CH, FE publicada y avisos del dataset (p. ej. fase poco confiable) |
-| Accesos rápidos | pacientes de desarrollo (0039 / 0398 / 0337) y casos de la demo (0217 efecto por fase, 0276 compensación) |
+| Accesos rápidos | pacientes de desarrollo (0039 / 0398 / 0337) y casos de la demo (0231 efecto por fase, 0246 compensación) |
 | **Cargar paciente** | agrega los 4 cuadros y la máscara experta completa (cavidad, miocardio, aurícula) |
 
 Capas: `ecografía` (Image) y `máscara experta` (Labels 0–3).
