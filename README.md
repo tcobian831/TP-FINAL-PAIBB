@@ -10,6 +10,24 @@ Medir cuánto cambia la fracción de eyección (FE) cuando los contornos de la c
 ventrículo izquierdo salen de una U-Net en lugar del experto: sólo en diástole (ED), sólo en
 sístole (ES) o en ambas fases, y con qué frecuencia los errores de las dos fases se compensan.
 
+## Inicio rápido (Windows, PowerShell)
+
+Requiere [pixi](https://pixi.sh/latest/installation/) y [Git](https://git-scm.com/download/win). No
+hace falta instalar Python ni CUDA, y no hace falta entrenar: los pesos de las dos U-Net están en
+`modelos/`.
+
+```powershell
+git clone https://github.com/tcobian831/TP-FINAL-PAIBB.git
+cd TP-FINAL-PAIBB
+$env:PYTHONUTF8 = '1'
+pixi install            # entorno fijado en pixi.lock (~1 min con caché)
+pixi run descargar      # 3 Parquet de CAMUS ed_es desde Hugging Face (~186 MB), con verificación SHA-256
+pixi run exportar       # PNG + metadatos en data/CAMUS_PNG
+pixi run widget         # abre napari con el widget del TP
+```
+
+`pixi run test` corre las 47 pruebas (≈1,5 min). Se probó así desde un clon limpio del repositorio.
+
 ## Datos
 
 CAMUS ed_es: 2000 cuadros ecocardiográficos 2D de 500 pacientes (vistas apicales 2CH y 4CH, en
@@ -25,14 +43,23 @@ espaciado 0,308 × 0,308 mm. Licencia CC BY-NC-SA 4.0.
 | validation | 50 | 200 |
 | test | 50 | 200 |
 
-Los datos no se versionan. Los tres Parquet (≈186 MB) van en `data/parquet/` con sus nombres
-originales (`train-00000-of-00001.parquet`, `validation-…`, `test-…`). Para usar otra carpeta,
+Fuente: [MedOtter/CAMUS en Hugging Face](https://huggingface.co/datasets/MedOtter/CAMUS), carpeta
+[`ed_es`](https://huggingface.co/datasets/MedOtter/CAMUS/tree/main/ed_es) (conversión de la reedición
+pública de CAMUS). Modalidad: ecocardiografía 2D modo B, escala de grises de 8 bits, tamaño
+variable (292–973 × 323–1181 px).
+
+Los datos no se versionan. `pixi run descargar` baja los tres Parquet (≈186 MB) a `data/parquet/`
+con sus nombres originales (`train-00000-of-00001.parquet`, `validation-…`, `test-…`); también se
+pueden bajar a mano desde el enlace de arriba y copiarlos ahí. Para usar otra carpeta,
 definir la variable de entorno `CAMUS_DATOS` (ver `src/camus/rutas.py`).
 `config/parquet_sha256.json` guarda el SHA-256 de cada archivo y la exportación lo verifica.
 
 ## Instalación
 
-Requiere [pixi](https://pixi.sh). Python 3.10 y napari 0.5, fijados en `pixi.toml` / `pixi.lock`.
+Requiere [pixi](https://pixi.sh). Entorno fijado en `pixi.toml` / `pixi.lock`; versiones usadas:
+**Python 3.10.22, napari 0.5.6**, PySide6 6.10.2, PyTorch 2.10.0 (CPU), NumPy 2.2.6,
+scikit-image 0.25.2, OpenCV 4.13.0 (pixi 0.76.1, Windows 11). El entrenamiento de la U-Net se hizo
+en Colab (Python 3.13, PyTorch 2.14, GPU T4); ver `GUIA_345.md` y `modelos/*.json`.
 
 ```powershell
 pixi install
