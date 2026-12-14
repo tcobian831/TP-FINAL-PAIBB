@@ -1,35 +1,33 @@
-## CAMUS | Guía de ejecución de las partes 3 a 5
+# CAMUS · Reproducción de las partes 3 a 5
 
-Objetivo: determinar si al reemplazar los contornos expertos de la cavidad izquierda el error de FE se origina principalmente en ED, en ES o se compensa. El código se agrega a [TP-FINAL-PAIBB](https://github.com/tcobian831/TP-FINAL-PAIBB), revisado en main, commit ccd4af1. Usa las funciones y parámetros de preprocesamiento de las Partes 1 y 2. Todos los comandos locales se ejecutan en PowerShell desde la raíz del repo, salvo el clonado inicial. Si algo falla, frená en ese paso.
+El análisis cuantifica el efecto de la segmentación automática de la cavidad ventricular
+izquierda sobre la fracción de eyección (FE) al final de la diástole (ED), al final de la
+sístole (ES) y en ambas fases.
 
-### 1 · Instalación en Windows
+**Ejecución del widget.** El [inicio rápido del README](README.md) permite ejecutar el modelo
+en CPU con los pesos incluidos. Los resultados originales están en [parte 3](resultados/parte3/resumen.md),
+[parte 4](resultados/parte4/resumen.md) y [parte 5](resultados/parte5/resumen.md).
 
-Descargá PAIBB_345.zip en Descargas. Comprobá `git --version` y `pixi --version`. Si faltan, instalá [Git para Windows](https://git-scm.com/download/win) y [Pixi](https://pixi.sh/latest/installation/) y reabrí PowerShell. No hace falta instalar Python ni CUDA en Windows.
+**Reproducción del entrenamiento.** Las secciones 1 a 6 describen una nueva ejecución.
+Se recomienda un clon independiente, ya que la validación escribe pesos y resultados.
+Los comandos locales se ejecutan desde la raíz del repositorio en PowerShell.
+
+## 1 · Instalación en Windows
+
+Requisitos: [Git](https://git-scm.com/download/win) y [Pixi](https://pixi.sh/latest/installation/).
+Pixi gestiona Python y las dependencias locales. El entrenamiento en GPU se realiza en Colab.
 
 ```powershell
-cd $HOME
-git clone https://github.com/tcobian831/TP-FINAL-PAIBB.git
-cd TP-FINAL-PAIBB
-git switch -c partes-345
-Expand-Archive "$HOME\Downloads\PAIBB_345.zip" -DestinationPath .
-git status --short
-$env:PYTHONUTF8='1'
+git clone https://github.com/tcobian831/TP-FINAL-PAIBB.git CAMUS-reproduccion
+cd CAMUS-reproduccion
+$env:PYTHONUTF8 = '1'
 pixi install
-New-Item -ItemType Directory -Force data\parquet
-explorer.exe data\parquet
 ```
 
-Si el navegador cambió la ruta de Descargas, reemplazá la ruta del ZIP. Si GitHub pide autenticación, iniciá sesión con tu cuenta. Al abrir otra terminal volvé a ejecutar `cd "$HOME\TP-FINAL-PAIBB"` y `$env:PYTHONUTF8='1'`. Usá el directorio de datos por defecto, sin CAMUS_DATOS personalizado. El ZIP se extrae directamente sobre la raíz. Deben quedar scripts/tp345.py y pixi.toml en sus ubicaciones respectivas.
-
-### 2 · Datos y control inicial
-
-Copiá desde [Drive](https://drive.google.com/drive/folders/1Ro7NXH7H-hZJJWMIXAmPkEW3WzEHUEb0) o desde tu descarga previa los siguientes archivos a data/parquet/. Si descargaste un ZIP de Drive, descomprimilo primero.
-
-- train-00000-of-00001.parquet
-- validation-00000-of-00001.parquet
-- test-00000-of-00001.parquet
+## 2 · Datos y control inicial
 
 ```powershell
+pixi run descargar
 pixi run exportar
 pixi run verificar
 pixi run test
@@ -37,58 +35,101 @@ pixi run preparar-entradas --particion train validation
 pixi run python scripts/tp345.py paquete
 ```
 
-Usá exportar en lugar del visor antiguo para conservar calidad y metadatos. Esperá SHA-256 correcto, sin errores de verificación (hay dos avisos documentados en la Parte 1), 35 pruebas en esta revisión y cuatro archivos NPZ. Si el hash difiere, revisá la descarga. No edites el hash. Los 400/50/50 pacientes conservan sus cuatro cuadros. Se exporta test por integridad, pero queda fuera del ZIP de entrenamiento. El paquete lleva las cuatro cachés, las 200 máscaras de validación en tamaño original, configuración y código local. Conservá data/paquete.txt para verificar los pesos al volver.
+La descarga de CAMUS `ed_es` se verifica mediante SHA-256. La partición original asigna
+400 pacientes a entrenamiento, 50 a validación y 50 a prueba, con cuatro cuadros por paciente.
+Los archivos de prueba se exportan para verificar su integridad y quedan fuera del entrenamiento.
 
-### 3 · U-Net en Colab
+El paquete `data/colab345.zip` incluye las cuatro cachés de entrenamiento y validación,
+las 200 máscaras de validación en resolución original, el código y la configuración.
+El archivo `data/paquete.txt` permite verificar posteriormente la correspondencia de los pesos.
 
-1. Creá **Mi unidad/PAIBB345** en Drive y subí ahí **data/colab345.zip** cerrado. No subas el ZIP de instalación. El notebook espera esa ruta exacta. El código viaja en el ZIP, sin credenciales de GitHub.
-2. En [Colab](https://colab.research.google.com/) → Archivo → Subir notebook, elegí notebooks/CAMUS_345.ipynb. En Entorno de ejecución → Cambiar tipo de entorno elegí GPU (T4 es suficiente). Ejecutá las celdas en orden con Mayús+Enter. Autorizá el montaje de tu Drive.
-3. Verificá el nombre de la GPU y la integridad de los archivos. El piloto intenta memorizar ocho cuadros. El naranja debe seguir el celeste. Si no llega a 0,90 en 150 pasos se detiene. El piloto usa Dice a 256 px y se descarta. El resto mide en resolución original.
-4. Ejecutá base y luego nlm_clahe. Cada una entrena desde cero 30 épocas con Adam, lr 0,001, lotes de 8, semilla 42, igual orden y sin aumentos para aislar el preprocesamiento. Adaptación de [U-Net del TP3](https://github.com/valvareztaboada-art/PAIB_TP3_AlvarezTaboada_Cobian/blob/96aeff9/src/tp3/dl/unet.py), canales 16/32/64/128, conexiones de salto, imagen completa, un logit por píxel. Pérdida = ½ BCE con logits + ½ (1 − Dice suave). Una red por variante, compartida por vistas y fases. Se conserva la época con mayor Dice medio en validación, umbral 0,50 sin limpiar.
-5. Si se interrumpe la sesión, reconectá y repetí las celdas. Se restaura el último estado completo por variante de la carpeta corrida_… en Drive, incluido Adam. No borres esa carpeta. Si cambiás los datos o el código, regenerá el paquete y volvé a subirlo. La huella separa corridas.
-6. La última celda guarda **Mi unidad/PAIBB345/pesos345.zip**. Descargalo en **data/pesos345.zip** sin extraer. Incluye los dos mejores pesos, curvas, parámetros, piloto y versiones. Nunca importes pesos de terceros.
+## 3 · Entrenamiento opcional en Colab
 
-### 4 · Simpson en la PC, en paralelo con Colab
+1. **Datos.** El archivo `colab345.zip` se almacena sin extraer en `Mi unidad/PAIBB345/` de Google Drive.
+2. **Entorno.** El [notebook](notebooks/CAMUS_345.ipynb) se ejecuta en [Colab](https://colab.research.google.com/)
+   con GPU T4 y acceso a Drive. Las celdas se ejecutan en orden.
+3. **Piloto.** Se comprueba la capacidad de sobreajuste sobre ocho cuadros a 256 px.
+   Si el Dice no alcanza 0,90 en 150 pasos, el proceso se detiene. El modelo piloto se descarta.
+4. **Entrenamiento.** Primero se entrena `base` y luego `nlm_clahe`. Cada variante utiliza
+   Adam, tasa de aprendizaje de 0,001, 30 épocas, lotes de ocho, semilla 42, el mismo orden
+   de lotes y sin aumento de datos. La [U-Net adaptada del TP3](https://github.com/valvareztaboada-art/PAIB_TP3_AlvarezTaboada_Cobian/blob/96aeff9/src/tp3/dl/unet.py)
+   tiene cuatro niveles (16, 32, 64 y 128 canales), conexiones de salto y un logit por píxel.
+   La pérdida es ½ BCE con logits + ½ (1 − Dice suave). Se conserva la época con mayor
+   Dice medio de validación a resolución original con umbral 0,50 y sin posprocesamiento.
+5. **Reanudación.** Tras una interrupción, la ejecución de las celdas recupera el último
+   estado completo de cada variante, incluido el optimizador, desde la carpeta de la corrida.
+   Los cambios de código o datos requieren regenerar el paquete.
+6. **Salida.** La última celda genera `Mi unidad/PAIBB345/pesos345.zip`. La validación local
+   requiere una copia sin extraer en `data/pesos345.zip`. Incluye pesos, curvas,
+   parámetros, piloto y versiones.
+
+## 4 · Control geométrico con contornos expertos
+
+Esta etapa puede ejecutarse en paralelo con el entrenamiento.
 
 ```powershell
 pixi run python scripts/tp345.py desarrollo
-explorer.exe resultados\parte4
 ```
 
-Revisá las cuatro imágenes de cada PNG de patient0039, patient0398 y patient0337. El cierre verde debe coincidir con la base mitral a la derecha, el eje rojo terminar en el ápex a la izquierda y los 20 cortes amarillos quedar dentro del contorno celeste. Revisá control.csv y expertos_train.csv. Si algo difiere, verificá orientación, spacing_x/y en mm y que el positivo sea 1.
+En `resultados/parte4/`, los controles visuales de `patient0039`, `patient0398` y
+`patient0337` muestran el cierre mitral en verde, el eje largo en rojo y los 20 diámetros
+en amarillo. Los archivos `control.csv` y `expertos_train.csv` documentan los resultados.
+El cálculo utiliza espaciado físico en mm y la etiqueta 1 para la cavidad.
 
-Se toma el mayor contorno externo por área y se aproxima mediante un polígono. Se busca el tramo más extenso en proyección vertical del 30 % derecho con pendiente predominantemente vertical. El punto medio y el punto más lejano del contorno definen el eje. Es una heurística para esta orientación. Una base inclinada o fragmentada puede producir errores. Las islas sí afectan al Dice sin limpieza. La geometría toma el contorno externo dominante en ambos orígenes. Un corte sin segmento interno que atraviese el eje invalida esa vista y se documenta.
+Se toma el mayor contorno externo por área y se aproxima mediante un polígono. Se busca el tramo más extenso en proyección vertical del 30 % derecho con pendiente predominantemente vertical. El punto medio y el punto más lejano del contorno definen el eje. Es una heurística para esta orientación. Una base inclinada o fragmentada puede producir errores. Los componentes aislados afectan al Dice cuando se omite el posprocesamiento. La geometría toma el contorno externo dominante en ambos orígenes. Un corte sin segmento interno que atraviese el eje invalida esa vista y se documenta.
 
-Para cada fase, V = π · h · Σ(aᵢ bᵢ) / 4000 mL, con diámetros en mm a (i + 0,5)/20 para i = 0,…,19. FE = 100(1 − VFS/VFD). Se rechazan volúmenes no finitos, no positivos o VFS ≥ VFD. La referencia es siempre el recálculo experto con la convención correspondiente.
+En cada fase se calcula V [mL] = π · h · Σ(aᵢ bᵢ) / 4000. La altura h y los diámetros aᵢ y bᵢ se expresan en mm. Los diámetros se miden en las posiciones relativas (i + 0,5)/20 para i = 0,…,19. FE = 100(1 − VFS/VFD). Se rechazan volúmenes no finitos, no positivos o VFS ≥ VFD. La referencia es siempre el recálculo experto con la convención correspondiente.
 
-- **Por fase**, como en el plan. h = máx(L2CH, L4CH)/20 en esa fase. Sustituir ED mantiene el VFS exactamente fijo y viceversa. Es el análisis de atribución original.
-- **Altura común**, columnas comun_. Se usa la mayor de las cuatro longitudes de cada combinación, dividida por 20. La altura se cancela en la FE. Es la convención de altura del [notebook CAMUS](https://huggingface.co/datasets/MedOtter/CAMUS/blob/main/source_metadata/jupyter/script_camus_ef.ipynb). Aquí se conservan cortes centrados, intersecciones interpoladas y volúmenes sin redondear. Por eso no se espera identidad exacta. Los mL comunes pueden variar en ambas fases al cambiar la altura.
+- **Por fase**. h = máx(L2CH, L4CH)/20 en esa fase. Sustituir ED mantiene el VFS exactamente fijo y viceversa. Es el análisis de atribución original.
+- **Altura común** (columnas con prefijo `comun_`). Se usa la mayor de las cuatro longitudes de cada combinación, dividida por 20. La altura se cancela en la FE. Es la convención de altura del [notebook CAMUS](https://huggingface.co/datasets/MedOtter/CAMUS/blob/main/source_metadata/jupyter/script_camus_ef.ipynb). Aquí se conservan cortes centrados, intersecciones interpoladas y volúmenes sin redondear. Por eso no se espera identidad exacta. Un cambio de altura puede modificar ambos volúmenes.
 
-**Control realizado en train.** Hubo 397/400 casos válidos. Frente al campo ef, sesgo y MAE fueron +7,72 y 7,72 pp por fase, frente a −0,05 y 0,81 pp con altura común. Fallaron patient0124, patient0170 y patient0183 por cortes fuera de la cavidad. No atribuyas la diferencia sistemática al modelo. Mostrá los dos análisis y usá altura común para contextualizar la concordancia con CAMUS. No mezcles las referencias ni elijas la convención mirando test.
+**Control en entrenamiento.** Hubo 397/400 casos válidos. Frente al campo ef, sesgo y MAE fueron +7,72 y 7,72 pp por fase, frente a −0,05 y 0,81 pp con altura común. Fallaron patient0124, patient0170 y patient0183 por cortes fuera de la cavidad. La diferencia sistemática se observa incluso con contornos expertos y depende de la convención de altura.
 
-### 5 · Selección y control de validación
+## 5 · Selección en validación
+
+Esta etapa requiere `data/pesos345.zip` y `data/paquete.txt` de la misma corrida.
 
 ```powershell
 pixi run python scripts/tp345.py validar
-explorer.exe resultados\parte3
-explorer.exe resultados\parte4\validacion
 ```
 
-El script extrae pesos y comprueba la huella. En las 200 imágenes restaura las probabilidades antes de aplicar 0,40, 0,50 o 0,60, con y sin componente mayor de 8 vecinos. En comparacion.csv hay 12 alternativas. Dentro de 0,001 del mejor Dice medio se prefiere base, luego sin limpieza, luego 0,50 y finalmente mayor Dice. Se guarda un único umbral para 2CH/4CH y ED/ES. barrido_cuadros.csv tiene 2400 filas y dice_validacion.csv, 400 (200 por variante). Verificá las curvas, la mejor época y modelos/elegido.json. La mejora del contraste con NLM + CLAHE no garantiza mayor Dice.
+El programa extrae los pesos y verifica la huella del paquete. Sobre los 200 cuadros
+de validación, restaura las probabilidades a la resolución original y evalúa doce
+configuraciones: dos modelos, tres umbrales (0,40, 0,50 y 0,60) y dos opciones de
+posprocesamiento (con o sin retención del mayor componente conexo de ocho vecinos).
 
-El segundo recorrido vuelve a inferir desde PNG con las funciones del widget. El código controla que los Dice coincidan con la caché. Revisá superposiciones automáticas, errores, estados y denominadores en parte4/validacion. Si las cavidades se pierden o los ejes fallan sistemáticamente, investigá en desarrollo/validación antes de congelar. Los registros acumulativos se agregan en cada ejecución.
+Entre las alternativas a menos de 0,001 del máximo Dice medio, se priorizan en orden
+`base`, ausencia de posprocesamiento, umbral 0,50 y mayor Dice. El umbral elegido es
+común a las vistas y fases. La selección se registra en `modelos/elegido.json`.
 
-### 6 · Prueba final y lectura de resultados
+En `resultados/parte3/`, `comparacion.csv` contiene las doce alternativas,
+`barrido_cuadros.csv` contiene 2400 filas y `dice_validacion.csv` contiene 400.
+Una segunda inferencia desde PNG verifica la concordancia con las entradas precalculadas.
+Las superposiciones, los errores y los estados se guardan en `resultados/parte4/validacion/`.
 
-Después de cerrar todas las decisiones ejecutá una sola vez:
+## 6 · Evaluación final e interpretación
+
+El repositorio ya incluye [los resultados originales](resultados/parte5/).
+El programa impide repetir la evaluación si existe `resultados/parte5/resumen.json`.
+Para una reproducción independiente, en el clon de trabajo y tras completar la validación,
+el siguiente bloque conserva los resultados originales en una carpeta separada y ejecuta la prueba
+una sola vez. La carpeta de respaldo debe estar libre.
 
 ```powershell
+if (Test-Path 'resultados/parte5_original') { throw 'Ya existe el respaldo de la evaluación original.' }
+if (Test-Path 'resultados/parte5/resumen.json') {
+    Move-Item 'resultados/parte5' 'resultados/parte5_original' -ErrorAction Stop
+}
 pixi run python scripts/tp345.py congelar
+if ($LASTEXITCODE -ne 0) { throw 'Error al registrar la configuración.' }
 pixi run python scripts/tp345.py test
-explorer.exe resultados\parte5
 ```
 
-El primer comando firma código, modelo, configuración y controles. El segundo bloquea cambios y una segunda evaluación completa. Comprobá 200 filas en cuadros.csv y 50 en pacientes.csv. Se evalúa únicamente la red seleccionada. Para las dos variantes usá validación. Dice por vista/fase y por calidad se entrega aparte. El cruce de ruido usa particion y archivo. Las cuatro imágenes de un paciente están relacionadas. No las trates como observaciones independientes para inferencia estadística. Revisá la advertencia de fase de patient0217 2CH sin excluirlo retrospectivamente.
+El primer comando de evaluación registra las huellas del código, modelo, configuración y
+controles. El segundo verifica su integridad y evalúa únicamente la red seleccionada.
+Se esperan 200 filas en `cuadros.csv` y 50 en `pacientes.csv`. La advertencia de fase
+de `patient0217` en 2CH se conserva sin exclusión retrospectiva. La unidad estadística
+es el paciente.
 
 | Columna | ED | ES |
 |---|---|---|
@@ -97,23 +138,41 @@ El primer comando firma código, modelo, configuración y controles. El segundo 
 | FE_ES | experta | automática |
 | FE_ambas | automática | automática |
 
-Cada error es estimación menos referencia. resumen.json y comun_resumen.json informan válidos por combinación y restringen las comparaciones a quienes tienen las cuatro FE válidas en esa convención. VFD/VFS en mL y FE en puntos porcentuales. delta_abs = |error_ED| − |error_ES|. Positivo indica mayor impacto de ED. El IC 95 % usa 10.000 remuestreos por paciente de la media de esa diferencia. Si incluye cero, evitá afirmar predominio concluyente. Compará los mismos identificadores al contrastar convenciones si los denominadores difieren.
+Los volúmenes se expresan en mL, la FE en porcentaje y sus errores en puntos porcentuales.
+El error es la estimación menos la referencia. `resumen.json` y `comun_resumen.json`
+informan los casos válidos por combinación. La comparación pareada exige las cuatro FE válidas
+para la convención correspondiente. La diferencia `delta_abs = |error_ED| − |error_ES|`
+es positiva si predomina el error diastólico. El IC del 95 % de su media se estima mediante
+10 000 remuestreos por paciente.
 
-En errores.png cada punto es un paciente. Color = error con ambas fases, rombo = signos aislados opuestos y |error_ambas| menor que el máximo de ambos errores absolutos aislados. Ejemplo de control: 120/50 y 132/55 mL dan 58,33 % en ambos casos. Comparacion metodológica en comparacion.md con [Leclerc et al., 2019](https://pubmed.ncbi.nlm.nih.gov/30802851/). Una sola partición, una semilla y los fallos geométricos limitan la generalización. Si no quedan pareados, informá el fallo y no presentes métricas de FE ni gráficos inexistentes.
+En `errores.png`, cada punto representa un paciente y el color indica el error conjunto.
+Los rombos identifican errores aislados de signo opuesto cuyo error absoluto conjunto
+es inferior al mayor de ambos errores absolutos. Con altura por fase se observó compensación
+en 31/44 casos (70,5 %). En 12/44 (27,3 %) el error absoluto conjunto fue menor que ambos
+errores absolutos aislados. Por ejemplo, los pares VFD/VFS de 120/50 y 132/55 mL producen
+la misma FE de 58,33 %.
 
-### 7 · Distribución de pesos y resultados
+La [comparación metodológica](resultados/parte5/comparacion.md) contextualiza los resultados
+frente a [Leclerc et al., 2019](https://pubmed.ncbi.nlm.nih.gov/30802851/). Una única partición,
+una semilla y las exclusiones geométricas limitan la generalización.
 
-El repositorio contiene el código, la configuración y los resultados. Para ejecutar el modelo seleccionado, la carpeta `modelos/` debe contener `base.pt`. El archivo se distribuye por separado. La evaluación genera `data/resultados_345.zip` con los pesos, la configuración y los resultados.
+## 7 · Pesos y resultados
 
-### 8 · Interfaz para la parte 6
+El repositorio incluye `modelos/base.pt` y `modelos/nlm_clahe.pt`. La selección se registra
+en `modelos/elegido.json`. El widget funciona con los datos exportados y los archivos del
+repositorio. El archivo `data/resultados_345.zip` se genera al completar una evaluación.
 
-Desde el paquete del repositorio, con src en el path, una sola carga del modelo en CPU:
+## 8 · Integración con el widget de Napari
+
+Ejemplo de inferencia desde la raíz del repositorio con el entorno de Pixi activo.
 
 ```python
+import sys
+sys.path.insert(0, "src")
+
 from camus import estudio
 modelo, cfg = estudio.cargar()
-# Reemplazar por un identificador de pacientes.csv
-f, filas, cuadros = estudio.paciente("test", "patient0217", modelo, cfg)
+f, filas, cuadros = estudio.paciente("test", "patient0231", modelo, cfg)
 clave = estudio.COMB  # ref, ED, ES, ambas -> (origen_ED, origen_ES)
 for k, (ed, es) in clave.items():
     print(k, f["VFD_"+ed], f["VFS_"+es], f["FE_"+k], f["estado_"+k])
@@ -126,4 +185,9 @@ else:
     print(q["estado_auto"])
 ```
 
-Mostrar q["imagen"] y q["exp"] o q["auto"] como Labels enteras. Elegir geo_exp o geo_auto según cada selector. Para altura común usar comun_VFD_<k>, comun_VFS_<k>, comun_FE_<k> y comun_estado_<k>. Ante una falla mostrar el motivo y ocultar el valor ausente. Verificar primero en validation contra parte4/validacion/pacientes.csv. Cambiar los selectores reutiliza los resultados del paciente sin volver a inferir.
+La imagen se presenta como capa de intensidad y las máscaras expertas o automáticas
+como capas de etiquetas enteras. La geometría procede de `geo_exp` o `geo_auto`.
+Para altura común se utilizan `comun_VFD_<k>`, `comun_VFS_<k>`, `comun_FE_<k>` y
+`comun_estado_<k>`. Ante una falla se indica el motivo y se omite el valor ausente.
+Los selectores reutilizan la inferencia del paciente. La concordancia se verifica con
+`resultados/parte4/validacion/pacientes.csv` o `resultados/parte5/pacientes.csv`.

@@ -1,14 +1,18 @@
-# Fracción de eyección en CAMUS: efecto de la segmentación automática por fase
+# Estimación de la fracción de eyección en ecocardiografía 2D: efecto de los errores de segmentación en diástole y sístole
 
 **Autores:** Victoria Sol Álvarez Taboada y Tomás Cobián
+
 **Asignatura:** 16.85 — Procesamiento Avanzado de Imágenes en Biología y Biomedicina, 2.º cuatrimestre de 2026
+
 **Profesor:** Roberto Sebastián Tomás
 
 ## Objetivo
 
-Medir cuánto cambia la fracción de eyección (FE) cuando los contornos de la cavidad del
-ventrículo izquierdo salen de una U-Net en lugar del experto: sólo en diástole (ED), sólo en
-sístole (ES) o en ambas fases, y con qué frecuencia los errores de las dos fases se compensan.
+Cuantificar el efecto de los errores de segmentación de la cavidad ventricular izquierda
+sobre la estimación de la fracción de eyección (FE). Los contornos expertos se sustituyen
+por los obtenidos mediante una U-Net al final de la diástole (ED), al final de la sístole (ES)
+o en ambas fases. El análisis determina qué fase contribuye más al error de FE y con qué
+frecuencia se compensan los errores de ambas fases.
 
 ## Inicio rápido (Windows, PowerShell)
 
@@ -78,8 +82,8 @@ pixi run ver-paciente  # abre en napari los pacientes de desarrollo
 pixi run test          # pruebas automatizadas
 ```
 
-- **Exportación** (`scripts/01_exportar.py`): misma lógica y nombres que `ver_camus.py`
-  (`{paciente}_{vista}_{fase}.png`), pero el CSV de metadatos conserva además la calidad de
+- **Exportación** (`scripts/01_exportar.py`): archivos `{paciente}_{vista}_{fase}.png`.
+  El CSV de metadatos conserva la calidad de
   imagen por vista (`image_quality`), sexo, edad, frecuencia de cuadro e índices ED/ES.
 - **Verificación** (`scripts/02_verificar.py`, `src/camus/verificacion.py`): 4 cuadros por
   paciente, cada paciente en una sola partición, imagen y máscara del mismo tamaño, etiquetas
@@ -100,7 +104,7 @@ pixi run comparar-filtros    # filtros y realce a 256 px en 200 cuadros de train
 ```
 
 Decisiones, números y figuras en [`resultados/parte1_5/resumen.md`](resultados/parte1_5/resumen.md).
-En corto: el ruido es **speckle** (dependiente de la señal y espacialmente correlacionado, grano
+El ruido presenta un patrón de **speckle** (dependiente de la señal y espacialmente correlacionado, grano
 de ~2 × 3,6 px), así que se mide en ROIs homogéneas definidas por la máscara experta; la calidad
 Good / Medium / Poor de CAMUS se refleja en el contraste del borde endocárdico; los filtros de
 speckle mejoran la separabilidad cavidad-miocardio y **CLAHE sola la empeora**.
@@ -109,7 +113,7 @@ speckle mejoran la separabilidad cavidad-miocardio y **CLAHE sola la empeora**.
 
 ```powershell
 pixi run control-preproceso  # ida y vuelta en 2000 máscaras y figura antes/después -> resultados/parte2/
-pixi run preparar-entradas   # entradas pre-calculadas -> data/entradas/{base,nlm_clahe}/{particion}.npz
+pixi run preparar-entradas   # entradas precalculadas -> data/entradas/{base,nlm_clahe}/{particion}.npz
 ```
 
 Decisiones y controles en [`resultados/parte2/resumen.md`](resultados/parte2/resumen.md).
@@ -121,17 +125,20 @@ napari; los parámetros están en `config/preproceso.json`. Se entrenan dos conf
 | `base` | intensidad / 255 |
 | `nlm_clahe` | NLM (σ fijo = 16,31, h = 0,8·σ, parche 5, distancia 6) → CLAHE (clipLimit 2, grilla 8 × 8) → / 255 |
 
-En ambas, relleno negro centrado hasta 256 × 256 y el fondo fuera del sector se mantiene en 0.
+En ambas se aplica relleno negro centrado hasta 256 × 256 y se mantiene en cero el fondo fuera del sector.
 La inversa quita el relleno, reescala las **probabilidades** (bilineal) a la grilla original y
-recién ahí se aplica el umbral.
+a continuación se aplica el umbral.
 
 ```python
+# Ejemplo de uso desde la raíz, con imagen, mascara y prob_256 ya disponibles
+import sys
+sys.path.insert(0, "src")
 from camus import preproceso, entradas
 e = preproceso.preparar(imagen, mascara, "nlm_clahe")  # o "base"
 x, y, t = e["x"], e["y"], e["transformacion"]           # (256,256) float32, (256,256) uint8, dict
 prob = preproceso.restaurar_probabilidad(prob_256, t)   # grilla original, antes del umbral
 
-d = entradas.cargar("nlm_clahe", "train")               # todo pre-calculado (se regenera si cambió la config)
+d = entradas.cargar("nlm_clahe", "train")               # todo precalculado (se regenera si cambió la config)
 ```
 
 
@@ -139,28 +146,52 @@ Todas las corridas agregan filas a `resultados/registro_experimentos.csv` (CSV a
 fila por experimento × conjunto × métrica, con un `experimento_id` que es un hash de la
 configuración y el commit del código).
 
-## Partes 3 a 5 · U-Net, Simpson biplano y experimento en test
+## Partes 3 a 5 · Segmentación, volumetría y evaluación en prueba
 
-Guía de ejecución completa, incluido el entrenamiento en Colab: [`GUIA_345.md`](GUIA_345.md).
-Resúmenes: [Parte 3](resultados/parte3/resumen.md) · [Parte 4](resultados/parte4/resumen.md) ·
-[Parte 5](resultados/parte5/resumen.md).
+El [protocolo de reproducción](GUIA_345.md) detalla el entrenamiento en Colab y la evaluación local.
+La ejecución del widget utiliza los pesos incluidos en `modelos/` y no requiere repetir el entrenamiento.
 
-```powershell
-pixi run python scripts/tp345.py desarrollo   # Simpson con máscaras expertas en train (control)
-pixi run python scripts/tp345.py validar      # selección de modelo, umbral y posproceso en validación
-```
+### Parte 3 · Segmentación con U-Net
 
-- **Parte 3:** U-Net de 4 niveles (16–128 canales, 482 449 parámetros), una red para las dos vistas
-  y fases, entrenada en Colab con ½ BCE + ½ Dice. Se eligió **base** (Dice de validación 0,927
-  frente a 0,920 de `nlm_clahe`), umbral 0,50 sin posproceso.
-- **Parte 4:** Simpson biplano con 20 discos, eje del cierre mitral al ápex. Con máscaras expertas,
-  la FE recalculada con altura común coincide con la publicada (error medio 0,8 pp); con altura por
-  fase hay un sesgo de convención de +7,7 pp, por eso la referencia es siempre la FE experta
-  recalculada con el mismo método.
-- **Parte 5 (test, evaluado una vez con todo congelado):** Dice 0,921. En 44 pacientes, el error
-  absoluto medio de FE es 3,0 pp con sólo ED automática, 6,5 con sólo ES y 6,2 con ambas: **el
-  error viene sobre todo de la sístole** (IC 95 % de la diferencia [−5,6; −1,6] pp) y hay
-  compensación en el 70 % de los casos.
+Se entrenaron dos variantes de una U-Net de cuatro niveles (16–128 canales, 482 449 parámetros),
+cada una compartida entre vistas y fases. La función de pérdida fue **½ BCE con logits + ½ (1 − Dice suave)**.
+El Dice medio de validación fue de 0,927 con `base` y de 0,920 con `nlm_clahe`.
+Se seleccionó `base` con umbral 0,50 y sin posprocesamiento. [Resultados de segmentación](resultados/parte3/resumen.md).
+
+### Parte 4 · Método de Simpson biplano
+
+El volumen ventricular se estima mediante 20 discos elípticos a partir de las vistas 2CH y 4CH.
+En 397 de los 400 pacientes de entrenamiento se comparó la FE calculada con contornos expertos
+con la FE publicada en CAMUS. Las diferencias se expresan en puntos porcentuales (pp).
+
+| Altura de los discos | Error absoluto medio de FE | Sesgo |
+|---|---:|---:|
+| Por fase | 7,72 pp | +7,72 pp |
+| Común a ambas fases | 0,81 pp | −0,05 pp |
+
+La altura por fase permite sustituir los contornos de una fase sin alterar el volumen de la otra.
+La altura común reproduce mejor la FE publicada. En cada análisis se recalcula la referencia
+experta con la misma convención que la estimación automática. [Control geométrico](resultados/parte4/resumen.md).
+
+### Parte 5 · Análisis del error por fase
+
+Con el modelo y los parámetros previamente fijados, el Dice medio de prueba fue de **0,921**
+en 200 cuadros de 50 pacientes. En 44 pacientes se obtuvieron las cuatro estimaciones válidas de FE,
+incluida la referencia experta. Con altura por fase se obtuvieron los siguientes resultados.
+
+| Fase automatizada | Error absoluto medio de FE |
+|---|---:|
+| Solo ED | 3,0 pp |
+| Solo ES | 6,5 pp |
+| Ambas | 6,2 pp |
+
+El error absoluto medio fue mayor al automatizar solo la sístole. La diferencia pareada media
+(ED − ES) fue de −3,5 pp (IC del 95 % de −5,6 a −1,6 pp).
+
+En **31 de 44 pacientes (70,5 %)** los errores aislados tuvieron signos opuestos y el error
+absoluto conjunto fue menor que el mayor de los dos errores absolutos aislados. En **12 de 44
+(27,3 %)** fue menor que ambos. [Resultados de prueba](resultados/parte5/resumen.md) ·
+[Datos por paciente](resultados/parte5/pacientes.csv).
 
 ## Cruce calidad de imagen ↔ segmentación y FE
 
@@ -170,7 +201,7 @@ pixi run cruce-calidad   # ~4 min -> resultados/parte5_calidad/
 
 Cruza las medidas de la Parte 1.5 con el Dice y el error de FE de las Partes 3 a 5, con IC 95 %
 por bootstrap de pacientes. El contraste del borde endocárdico se correlaciona con el Dice
-(ρ = 0,31 en test, 0,32 en validación) y con el error de FE del paciente (ρ = −0,48); NLM + CLAHE
+(ρ = 0,31 en test, 0,32 en validación) y con el **error absoluto de FE** por paciente (ρ = −0,48); NLM + CLAHE
 no ayuda en las imágenes de peor calidad. Detalle en
 [`resultados/parte5_calidad/resumen.md`](resultados/parte5_calidad/resumen.md).
 
@@ -206,10 +237,13 @@ reproduce los CSV de validación.
 | Ruta | Contenido |
 |---|---|
 | `src/camus/` | Código compartido: `rutas`, `datos`, `verificacion`, `calidad` (ruido y speckle), `preproceso`, `entradas` (caché de entradas de la red), `registro` (CSV acumulativo) |
+| `src/camus/red.py` | Arquitectura de la U-Net, pérdida e inferencia |
+| `src/camus/simpson.py` | Geometría ventricular y cálculo de volúmenes |
+| `src/camus/estudio.py` | Evaluación por paciente, combinaciones de contornos y cálculo de FE |
 | `src/camus/ui/` | Widget de Napari: `sesion` (lógica, sin interfaz), `capas`, `ventana` |
 | `widget_tp_final.py` | Lanzador del widget (`pixi run widget`) |
 | `modelos/` | Pesos de las dos U-Net y su configuración (`elegido.json` = base) |
-| `scripts/` | Pasos del pipeline, numerados |
+| `scripts/` | Preparación de datos, entrenamiento y evaluación |
 | `config/` | Hashes de los datos, pacientes de desarrollo y parámetros de preprocesamiento |
 | `resultados/` | CSV y figuras de cada parte |
 | `tests/` | Pruebas automatizadas |
